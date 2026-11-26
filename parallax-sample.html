@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aleen Atelier &mdash; Haute Couture Parallax Showcase (Sample Preview)</title>
+  
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- GSAP & ScrollTrigger CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root {
+      --serif: "Cormorant Garamond", Georgia, serif;
+      --cinzel: "Cinzel", "Times New Roman", serif;
+      --sans: "Montserrat", -apple-system, sans-serif;
+      
+      --bg-dark: #070e0a;
+      --bg-surface: #0e1c14;
+      --bg-light: #f7f5ef;
+      --card-cream: #ffffff;
+      
+      --gold: #c9a35f;
+      --gold-light: #e5cd9a;
+      --gold-spark: #ffd980;
+      --gold-dim: rgba(201, 163, 95, 0.28);
+      
+      --accent-coral: #e8412c;
+      --sage: #9caf88;
+      --sage-dark: #243826;
+      --text-dark: #121c13;
+      --text-muted: #6b7d6a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #f7f5ef;
+      font-family: var(--sans);
+      overflow-x: hidden;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Floating Interactive Control HUD */
+    .parallax-hud {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(14, 28, 20, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--gold-dim);
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .parallax-hud span {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+    }
+    .hud-btn {
+      background: rgba(201, 163, 95, 0.15);
+      border: 1px solid var(--gold);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .hud-btn.active {
+      background: var(--gold);
+      color: #070e0a;
+      font-weight: 700;
+    }
+    .hud-btn:hover {
+      background: var(--gold-light);
+      color: #070e0a;
+    }
+
+    /* Navigation Bar */
+    .sample-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 48px;
+      transition: background 0.3s ease, padding 0.3s ease;
+    }
+    .sample-nav.scrolled {
+      background: rgba(7, 14, 10, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(201, 163, 95, 0.2);
+      padding: 16px 48px;
+    }
+    .nav-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-decoration: none;
+    }
+    .nav-brand-title {
+      font-family: var(--cinzel);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #ffffff;
+    }
+    .nav-brand-tag {
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .nav-cta {
+      display: inline-block;
+      padding: 10px 22px;
+      border: 1px solid var(--gold);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 999px;
+      transition: all 0.3s ease;
+    }
+    .nav-cta:hover {
+      background: var(--gold);
+      color: #070e0a;
+    }
+
+    /* ========================================================
+       SECTION 1: HERO MULTI-PLANE PARALLAX
+       ======================================================== */
+    .hero-parallax-section {
+      position: relative;
+      height: 100vh;
+      min-height: 720px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Background Layer (Moves slower at 0.35x) */
+    .hero-bg-layer {
+      position: absolute;
+      top: -15%;
+      left: 0;
+      width: 100%;
+      height: 130%;
+      background: url('assets/carousel-slide-1.jpg') center/cover no-repeat;
+      will-change: transform;
+      z-index: 1;
+    }
+    .hero-bg-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(7, 14, 10, 0.3) 0%, rgba(7, 14, 10, 0.82) 100%),
+                  linear-gradient(180deg, rgba(7, 14, 10, 0.5) 0%, rgba(7, 14, 10, 0.95) 100%);
+    }
+
+    /* Midground Floating Motifs Layer (Moves at 0.7x) */
+    .hero-mid-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      will-change: transform;
+    }
+    .floating-crest {
+      position: absolute;
+      top: 18%;
+      right: 12%;
+      width: 280px;
+      height: 280px;
+      border: 1px dashed rgba(201, 163, 95, 0.25);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .floating-crest::before {
+      content: "✦ ALEEN ATELIER ✦";
+      color: rgba(201, 163, 95, 0.35);
+      font-size: 11px;
+      letter-spacing: 5px;
+      font-family: var(--cinzel);
+    }
+
+    /* Foreground Typography (Moves faster at 1.15x) */
+    .hero-fg-content {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      max-width: 900px;
+      padding: 0 24px;
+      will-change: transform, opacity;
+    }
+    .hero-eyebrow {
+      font-family: var(--sans);
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 18px;
+      display: inline-block;
+      padding: 6px 18px;
+      border: 1px solid rgba(201, 163, 95, 0.35);
+      border-radius: 999px;
+      background: rgba(7, 14, 10, 0.6);
+      backdrop-filter: blur(10px);
+    }
+    .hero-title {
+      font-family: var(--cinzel);
+      font-size: clamp(38px, 6.5vw, 76px);
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1.1;
+      color: #ffffff;
+      margin-bottom: 24px;
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+    }
+    .hero-title span {
+      background: linear-gradient(135deg, #ffffff 30%, var(--gold-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-family: var(--serif);
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-style: italic;
+      color: rgba(247, 245, 239, 0.9);
+      margin-bottom: 36px;
+      line-height: 1.5;
+    }
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold) 0%, #b88d44 100%);
+      color: #070e0a;
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 15px 36px;
+      border-radius: 8px;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(201, 163, 95, 0.35);
+      transition: all 0.25s ease;
+    }
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(201, 163, 95, 0.5);
+    }
+
+    /* Scroll Indicator Arrow */
+    .hero-scroll-indicator {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--gold);
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.8;
+      animation: pulseIndicator 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseIndicator {
+      0%, 100% { transform: translate(-50%, 0); opacity: 0.8; }
+      50% { transform: translate(-50%, 8px); opacity: 0.4; }
+    }
+
+    /* ========================================================
+       SECTION 2: DUAL-AXIS GARMENT CURATION SHOWCASE
+       ======================================================== */
+    .dual-parallax-section {
+      position: relative;
+      background: var(--bg-surface);
+      padding: 120px 60px;
+      overflow: hidden;
+      border-top: 1px solid rgba(201, 163, 95, 0.2);
+      border-bottom: 1px solid rgba(201, 163, 95, 0.2);
+    }
+    .dual-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 70px;
+      align-items: center;
+    }
+    .dual-copy-wrap {
+      will-change: transform;
+    }
+    .dual-kicker {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    .dual-title {
+      font-family: var(--cinzel);
+      font-size: 42px;
+      line-height: 1.15;
+      color: #ffffff;
+      margin-bottom: 22px;
+    }
+    .dual-lead {
+      font-family: var(--serif);
+      font-size: 21px;
+      color: var(--gold-light);
+      font-style: italic;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    .dual-body {
+      font-size: 14px;
+      color: rgba(247, 245, 239, 0.75);
+      line-height: 1.8;
+      margin-bottom: 30px;
+    }
+    .dual-specs-row {
+      display: flex;
+      gap: 28px;
+      border-top: 1px solid rgba(201, 163, 95, 0.2);
+      padding-top: 24px;
+    }
+    .dual-spec-item h5 {
+      font-family: var(--cinzel);
+      font-size: 24px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+    .dual-spec-item p {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: rgba(247, 245, 239, 0.6);
+    }
+
+    /* Right Side Picture with Floating Depth */
+    .dual-visual-wrap {
+      position: relative;
+      will-change: transform;
+    }
+    .arch-frame {
+      position: relative;
+      width: 100%;
+      height: 560px;
+      border-radius: 200px 200px 16px 16px;
+      overflow: hidden;
+      border: 1px solid rgba(201, 163, 95, 0.4);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .arch-img {
+      width: 100%;
+      height: 120%;
+      object-fit: cover;
+      position: absolute;
+      top: -10%;
+      left: 0;
+      will-change: transform;
+    }
+    .floating-craft-badge {
+      position: absolute;
+      bottom: -20px;
+      left: -24px;
+      background: rgba(14, 28, 20, 0.95);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 16px 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+      z-index: 5;
+      will-change: transform;
+    }
+    .floating-craft-badge h6 {
+      font-family: var(--cinzel);
+      font-size: 15px;
+      color: var(--gold-light);
+      margin-bottom: 4px;
+    }
+    .floating-craft-badge p {
+      font-size: 11.5px;
+      color: rgba(247, 245, 239, 0.8);
+    }
+
+    /* ========================================================
+       SECTION 3: ASYMMETRIC BENTO SPREAD (MAGAZINE PARALLAX)
+       ======================================================== */
+    .bento-parallax-section {
+      background: var(--bg-light);
+      color: var(--text-dark);
+      padding: 130px 48px;
+      position: relative;
+    }
+    .bento-header {
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto 70px auto;
+    }
+    .bento-header h2 {
+      font-family: var(--cinzel);
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 14px;
+    }
+    .bento-header p {
+      font-family: var(--serif);
+      font-size: 20px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .bento-cards-grid {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+    }
+    .bento-col {
+      will-change: transform;
+    }
+    .bento-card {
+      background: var(--card-cream);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(156, 175, 136, 0.4);
+      box-shadow: 0 16px 45px rgba(22, 34, 23, 0.08);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+      margin-bottom: 32px;
+    }
+    .bento-card:hover {
+      border-color: var(--gold);
+      box-shadow: 0 24px 60px rgba(201, 163, 95, 0.2);
+    }
+    .bento-card-media {
+      position: relative;
+      height: 380px;
+      overflow: hidden;
+    }
+    .bento-card-media img {
+      width: 100%;
+      height: 115%;
+      object-fit: cover;
+      position: absolute;
+      top: -7.5%;
+      left: 0;
+      will-change: transform;
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .bento-card:hover .bento-card-media img {
+      transform: scale(1.05);
+    }
+    .bento-tag {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--text-dark);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(156, 175, 136, 0.4);
+    }
+    .bento-card-body {
+      padding: 24px;
+    }
+    .bento-garment-title {
+      font-family: var(--cinzel);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+    .bento-garment-craft {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .bento-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(156, 175, 136, 0.25);
+      padding-top: 14px;
+    }
+    .bento-price {
+      font-family: var(--cinzel);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent-coral);
+    }
+    .bento-inquire-btn {
+      background: none;
+      border: 1.5px solid var(--text-dark);
+      border-radius: 8px;
+      color: var(--text-dark);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .bento-inquire-btn:hover {
+      background: var(--text-dark);
+      color: #ffffff;
+    }
+
+    /* ========================================================
+       SECTION 4: HORIZONTAL PINNED FABRIC RUNWAY
+       ======================================================== */
+    .runway-section {
+      background: var(--bg-dark);
+      overflow: hidden;
+      padding: 100px 0;
+      position: relative;
+    }
+    .runway-intro {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    .runway-intro h3 {
+      font-family: var(--cinzel);
+      font-size: 36px;
+      color: #ffffff;
+    }
+    .runway-intro p {
+      color: var(--gold);
+      font-family: var(--serif);
+      font-size: 19px;
+      font-style: italic;
+    }
+    .runway-track {
+      display: flex;
+      gap: 36px;
+      padding: 0 60px;
+      width: max-content;
+      will-change: transform;
+    }
+    .runway-card {
+      width: 420px;
+      height: 480px;
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(201, 163, 95, 0.35);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    .runway-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.8s ease;
+    }
+    .runway-card:hover img {
+      transform: scale(1.08);
+    }
+    .runway-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(7, 14, 10, 0.95) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 32px;
+    }
+    .runway-overlay h4 {
+      font-family: var(--cinzel);
+      font-size: 22px;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+    .runway-overlay p {
+      font-family: var(--serif);
+      font-size: 16px;
+      color: var(--gold-light);
+      font-style: italic;
+    }
+
+    /* Footer Banner */
+    .sample-footer {
+      background: #040906;
+      border-top: 1px solid rgba(201, 163, 95, 0.2);
+      text-align: center;
+      padding: 60px 24px;
+    }
+    .sample-footer h4 {
+      font-family: var(--cinzel);
+      font-size: 26px;
+      color: var(--gold-light);
+      margin-bottom: 14px;
+    }
+    .sample-footer p {
+      color: rgba(247, 245, 239, 0.7);
+      font-size: 13.5px;
+      max-width: 600px;
+      margin: 0 auto 24px auto;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .dual-container {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+      .bento-cards-grid {
+        grid-template-columns: 1fr;
+        max-width: 500px;
+      }
+      .sample-nav {
+        padding: 18px 24px;
+      }
+      .parallax-hud {
+        top: auto;
+        bottom: 20px;
+        right: 50%;
+        transform: translateX(50%);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Live Control HUD for User Testing -->
+  <div class="parallax-hud">
+    <span>Depth Mode:</span>
+    <button type="button" class="hud-btn active" id="btnParallaxOn" onclick="toggleParallax(true)">✦ Parallax Active</button>
+    <button type="button" class="hud-btn" id="btnParallaxOff" onclick="toggleParallax(false)">Flat (Static)</button>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sample-nav" id="sampleNav">
+    <a href="#" class="nav-brand">
+      <span class="nav-brand-title">ALEEN</span>
+      <span class="nav-brand-tag">Haute Couture Atelier</span>
+    </a>
+    <a href="/collections" class="nav-cta">View Collections &rarr;</a>
+  </nav>
+
+  <!-- ======================= SECTION 1: HERO MULTI-PLANE ======================= -->
+  <section class="hero-parallax-section" id="heroSection">
+    <div class="hero-bg-layer" id="heroBg"></div>
+    <div class="hero-mid-layer" id="heroMid">
+      <div class="floating-crest"></div>
+    </div>
+    <div class="hero-fg-content" id="heroFg">
+      <span class="hero-eyebrow">✦ The Royal Atelier Edit &bull; Autumn / Festive 2026 ✦</span>
+      <h1 class="hero-title">Timeless Heritage.<br><span>Modern Grandeur.</span></h1>
+      <p class="hero-sub">&ldquo;Where hand-beaten gold tilla needlework meets centuries-old handloom micro-velvet.&rdquo;</p>
+      <div class="hero-cta-group">
+        <a href="#dualSection" class="btn-gold">Explore The Motion</a>
+      </div>
+    </div>
+    <div class="hero-scroll-indicator">
+      <span>Glide Downward</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+    </div>
+  </section>
+
+  <!-- ======================= SECTION 2: DUAL-AXIS CURATION ======================= -->
+  <section class="dual-parallax-section" id="dualSection">
+    <div class="dual-container">
+      <div class="dual-copy-wrap" id="dualCopy">
+        <p class="dual-kicker">✦ Bespoke Needlecraft Provenance ✦</p>
+        <h2 class="dual-title">The Zeenat Embroidered Kurti</h2>
+        <p class="dual-lead">&ldquo;Each motif is hand-rendered with pure antique Zari, requiring over 48 hours of mastercraft artisan needlework.&rdquo;</p>
+        <p class="dual-body">Every silhouette is draped by hand in our Pune Flagship atelier, utilizing pure mulberry raw silk with tissue organza border insets. Designed to embody royal poise for intimate festive celebrations.</p>
+        <div class="dual-specs-row">
+          <div class="dual-spec-item">
+            <h5>48 hrs</h5>
+            <p>Hand Needlework</p>
+          </div>
+          <div class="dual-spec-item">
+            <h5>100%</h5>
+            <p>Pure Mulberry Silk</p>
+          </div>
+          <div class="dual-spec-item">
+            <h5>ALN-PK-01</h5>
+            <p>Archive Piece</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dual-visual-wrap" id="dualVisual">
+        <div class="arch-frame">
+          <img src="assets/pakistani-kurti-1.jpg" alt="Zeenat Embroidered Kurti" class="arch-img" id="archImg">
+        </div>
+        <div class="floating-craft-badge" id="craftBadge">
+          <h6>✦ Pure Zari &amp; Tilla ✦</h6>
+          <p>Hand-embroidered in Pune Atelier</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= SECTION 3: ASYMMETRIC BENTO SPREAD ======================= -->
+  <section class="bento-parallax-section" id="bentoSection">
+    <div class="bento-header">
+      <h2>The Atelier Curation</h2>
+      <p>&ldquo;Scroll down to observe how adjacent columns glide at offset speeds, creating an interactive luxury editorial spread.&rdquo;</p>
+    </div>
+
+    <div class="bento-cards-grid">
+      <!-- Column 1: Slower Glide (0.9x) -->
+      <div class="bento-col" id="col1">
+        <article class="bento-card">
+          <div class="bento-card-media">
+            <img src="assets/s5-p1.jpg" alt="Gulmohar Chanderi Kurta Set" class="bento-img">
+            <span class="bento-tag">Bestseller</span>
+          </div>
+          <div class="bento-card-body">
+            <h3 class="bento-garment-title">Gulmohar Chanderi Kurta Set</h3>
+            <p class="bento-garment-craft">Pure Chanderi with Hand-beaten Zardozi</p>
+            <div class="bento-card-footer">
+              <span class="bento-price">&cent; 28,500</span>
+              <button class="bento-inquire-btn">Inquire &rarr;</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Column 2: Faster Glide (1.12x - Focal Column) -->
+      <div class="bento-col" id="col2">
+        <article class="bento-card" style="border-color: rgba(201, 163, 95, 0.45); box-shadow: 0 24px 60px rgba(0,0,0,0.12);">
+          <div class="bento-card-media">
+            <img src="assets/s4-p1.jpg" alt="Aura Champagne Flared Gown" class="bento-img">
+            <span class="bento-tag" style="background: var(--text-dark); color: #fff;">Royal Couture</span>
+          </div>
+          <div class="bento-card-body">
+            <h3 class="bento-garment-title">Aura Champagne Flared Gown</h3>
+            <p class="bento-garment-craft">Micro Velvet with Antique Tilla Needlework</p>
+            <div class="bento-card-footer">
+              <span class="bento-price">&cent; 74,900</span>
+              <button class="bento-inquire-btn" style="background: var(--text-dark); color: #fff;">Inquire &rarr;</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Column 3: Medium Glide (0.96x) -->
+      <div class="bento-col" id="col3">
+        <article class="bento-card">
+          <div class="bento-card-media">
+            <img src="assets/s5-p3.jpg" alt="Gul-e-Rana Velvet Kurti" class="bento-img">
+            <span class="bento-tag">New Edition</span>
+          </div>
+          <div class="bento-card-body">
+            <h3 class="bento-garment-title">Gul-e-Rana Velvet Kurti</h3>
+            <p class="bento-garment-craft">Raw Silk with Mukaish &amp; Pearl Accents</p>
+            <div class="bento-card-footer">
+              <span class="bento-price">&cent; 34,000</span>
+              <button class="bento-inquire-btn">Inquire &rarr;</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= SECTION 4: PINNED RUNWAY ======================= -->
+  <section class="runway-section" id="runwaySection">
+    <div class="runway-intro">
+      <p>✦ Atelier Textiles ✦</p>
+      <h3>Handloom Silk &amp; Velvet Archives</h3>
+    </div>
+    <div class="runway-track" id="runwayTrack">
+      <div class="runway-card">
+        <img src="assets/s2-card-women.jpg" alt="Hand-dyed Drapes">
+        <div class="runway-overlay">
+          <h4>Varanasi Mulberry Silk</h4>
+          <p>Hand-dyed in ancestral copper vats</p>
+        </div>
+      </div>
+      <div class="runway-card">
+        <img src="assets/carousel-slide-2.jpg" alt="Royal Velvet">
+        <div class="runway-overlay">
+          <h4>Micro-Velvet Drapes</h4>
+          <p>Embellished with pure gold wire needlecraft</p>
+        </div>
+      </div>
+      <div class="runway-card">
+        <img src="assets/s4-room.jpg" alt="Artisan Atelier">
+        <div class="runway-overlay">
+          <h4>The Heritage Salon</h4>
+          <p>Pune Flagship Boutique craft atelier</p>
+        </div>
+      </div>
+      <div class="runway-card">
+        <img src="assets/pakistani-kurti-2.jpg" alt="Antique Tilla">
+        <div class="runway-overlay">
+          <h4>Antique Tilla Needlework</h4>
+          <p>Passed down across 4 generations</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sample Footer -->
+  <footer class="sample-footer">
+    <h4>Aleen Clothing Atelier</h4>
+    <p>This prototype demonstrates GSAP ScrollTrigger hardware-accelerated parallax motion for luxury apparel. No changes have been applied to your live website.</p>
+    <a href="/collections" class="btn-gold">Back to Garments Gallery</a>
+  </footer>
+
+  <!-- ======================= PARALLAX LOGIC SCRIPT ======================= -->
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    let isParallaxActive = true;
+    let triggers = [];
+
+    function initParallax() {
+      // Clean previous triggers
+      ScrollTrigger.getAll().forEach(t => t.kill());
+      triggers = [];
+
+      if (!isParallaxActive) {
+        // Reset all transforms to default
+        gsap.set(["#heroBg", "#heroFg", "#heroMid", "#dualCopy", "#archImg", "#craftBadge", "#col1", "#col2", "#col3", "#runwayTrack"], {
+          clearProps: "all"
+        });
+        return;
+      }
+
+      // 1. Hero Multi-plane Depth
+      const heroTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "#heroSection",
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.2
+        }
+      });
+      heroTl.to("#heroBg", { yPercent: 22, ease: "none" }, 0);
+      heroTl.to("#heroMid", { yPercent: -15, ease: "none" }, 0);
+      heroTl.to("#heroFg", { yPercent: -35, opacity: 0.1, ease: "none" }, 0);
+
+      // 2. Dual-Axis Section (Copy vs Visual)
+      gsap.to("#dualCopy", {
+        y: -40,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#dualSection",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1.2
+        }
+      });
+
+      gsap.to("#archImg", {
+        yPercent: 18,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#dualSection",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1.2
+        }
+      });
+
+      gsap.to("#craftBadge", {
+        y: -45,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#dualSection",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1.4
+        }
+      });
+
+      // 3. Asymmetric Bento Columns (Magazine Spread effect)
+      gsap.to("#col1", {
+        y: -40,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#bentoSection",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1.2
+        }
+      });
+
+      gsap.to("#col2", {
+        y: 65,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#bentoSection",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1.2
+        }
+      });
+
+      gsap.to("#col3", {
+        y: -25,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#bentoSection",
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 1.2
+        }
+      });
+
+      // Inner image parallax inside bento cards
+      gsap.utils.toArray(".bento-card-media img").forEach(img => {
+        gsap.to(img, {
+          yPercent: 12,
+          ease: "none",
+          scrollTrigger: {
+            trigger: img.closest(".bento-card"),
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 1.2
+          }
+        });
+      });
+
+      // 4. Horizontal Pinned Runway
+      const runway = document.getElementById("runwayTrack");
+      if (runway) {
+        const getScrollDistance = () => -(runway.scrollWidth - window.innerWidth + 120);
+        gsap.to(runway, {
+          x: getScrollDistance,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "#runwaySection",
+            start: "top 10%",
+            end: () => "+=" + (runway.scrollWidth - window.innerWidth + 200),
+            pin: true,
+            scrub: 1.2,
+            invalidateOnRefresh: true
+          }
+        });
+      }
+
+      ScrollTrigger.refresh();
+    }
+
+    // Toggle Button Handler
+    window.toggleParallax = function(enable) {
+      isParallaxActive = enable;
+      document.getElementById("btnParallaxOn").classList.toggle("active", enable);
+      document.getElementById("btnParallaxOff").classList.toggle("active", !enable);
+      initParallax();
+    };
+
+    // Navbar scroll effect
+    window.addEventListener("scroll", () => {
+      const nav = document.getElementById("sampleNav");
+      if (window.scrollY > 50) nav.classList.add("scrolled");
+      else nav.classList.remove("scrolled");
+    });
+
+    // Initialize on load
+    window.addEventListener("DOMContentLoaded", () => {
+      initParallax();
+    });
+  </script>
+</body>
+</html>
